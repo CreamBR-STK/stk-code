@@ -808,11 +808,16 @@ void RaceGUIBase::drawGlobalPlayerIcons(int bottom_margin)
     unsigned int total_karts = RaceManager::get()->getNumberOfKarts() - sta;
     unsigned int num_karts = 0;
     num_karts = World::getWorld()->getCurrentNumKarts();
+    unsigned int max_karts = UserConfigParams::m_hud_max_player_icons;
 
     // May happen in spectate mode if all players disconnected before server
     // reset
     if (num_karts == 0)
         return;
+
+    // If the total number of karts is higher than the limit
+    if (num_karts > max_karts)
+        num_karts = max_karts;
 
     // -2 because that's the spacing further on
     int ICON_PLAYER_WIDTH = y_space / num_karts - 2;

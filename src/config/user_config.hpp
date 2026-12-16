@@ -1403,6 +1403,18 @@ namespace UserConfigParams
                                                 &m_addon_group,
                                         "Latest approved addon time.") );
 
+    // ---- HUD/Race GUI related entries
+    PARAM_PREFIX GroupUserConfigParam       m_hud_group
+            PARAM_DEFAULT( GroupUserConfigParam("HUD",
+                                          "HUD/Race GUI related settings") );
+
+    PARAM_PREFIX IntUserConfigParam         m_hud_max_player_icons
+            PARAM_DEFAULT(  IntUserConfigParam(8, "hud_max_player_icons",
+                                               &m_hud_group,
+                                               "How many players will be shown"
+                                               "inside the player icons ranking") );
+    
+    // ---- Miscellaneous entries
     PARAM_PREFIX StringUserConfigParam      m_language
             PARAM_DEFAULT( StringUserConfigParam("system", "language",
                         "Which language to use (language code or 'system')") );
