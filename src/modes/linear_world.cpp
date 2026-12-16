@@ -693,7 +693,7 @@ void LinearWorld::getKartsDisplayInfo(
             std::string str;
             if(position == 1)
             {
-                str = " " + StringUtils::ticksTimeToString(
+                str = "\n " + StringUtils::ticksTimeToString(
                                  getTicksAtLapForKart(kart->getWorldKartId()) );
             }
             else
@@ -703,7 +703,7 @@ void LinearWorld::getKartsDisplayInfo(
                                 ? getTicksAtLapForKart(kart->getWorldKartId())
                                 : getTimeTicks())
                            - ticks_of_leader;
-                str = "+" + StringUtils::ticksTimeToString(ticks_behind);
+                str = "\n+" + StringUtils::ticksTimeToString(ticks_behind);
             }            
             rank_info.m_text = player_name;
             if (!player_name.empty() && position != 1)
