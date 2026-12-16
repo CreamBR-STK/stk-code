@@ -1413,7 +1413,13 @@ namespace UserConfigParams
                                                &m_hud_group,
                                                "How many players will be shown"
                                                "inside the player icons ranking") );
-    
+
+    PARAM_PREFIX BoolUserConfigParam      m_hud_display_player_info
+            PARAM_DEFAULT( BoolUserConfigParam(true, "hud_display_player_info",
+                                               &m_hud_group,
+                                               "Whether to show the player info,"
+                                               "like name, flag and gap between you"
+                                               "on the side of the player icons"));
     // ---- Miscellaneous entries
     PARAM_PREFIX StringUserConfigParam      m_language
             PARAM_DEFAULT( StringUserConfigParam("system", "language",

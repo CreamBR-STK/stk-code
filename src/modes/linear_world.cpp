@@ -661,6 +661,27 @@ void LinearWorld::getKartsDisplayInfo(
         AbstractKart* kart = m_karts[i].get();
 
         const int position = kart->getPosition();
+	
+        // Show the player's name if it's enabled, before
+        // the lap time (if any) is shown.
+        core::stringw player_name;
+        if (UserConfigParams::m_hud_display_player_info)
+        {
+            player_name = kart->getController()->getName();
+            player_name = (player_name.size() > 5) ? player_name.subString(0, 5) + L"..." : player_name;
+
+            if (NetworkConfig::get()->isNetworking() &&
+                RaceManager::get()->getKartGlobalPlayerId(i) > -1)
+            {
+                const core::stringw& flag = StringUtils::getCountryFlag(
+                    RaceManager::get()->getKartInfo(i).getCountryCode());
+                if (!flag.empty())
+                {
+                    player_name += L" ";
+                    player_name += flag;
+                }
+            }
+        }
 
         // Don't compare times when crossing the start line first
         if(laps_of_leader>0                                                &&
@@ -683,8 +704,11 @@ void LinearWorld::getKartsDisplayInfo(
                                 : getTimeTicks())
                            - ticks_of_leader;
                 str = "+" + StringUtils::ticksTimeToString(ticks_behind);
-            }
-            rank_info.m_text = irr::core::stringw(str.c_str());
+            }            
+            rank_info.m_text = player_name;
+            if (!player_name.empty() && position != 1)
+                rank_info.m_text += L" ";
+            rank_info.m_text += irr::core::stringw(str.c_str());
         }
         else if (kart->hasFinishedRace())
         {
@@ -702,7 +726,7 @@ void LinearWorld::getKartsDisplayInfo(
         }
         else
         {
-            rank_info.m_text = "";
+            rank_info.m_text = player_name;
         }
 
         int numLaps = RaceManager::get()->getNumLaps();
