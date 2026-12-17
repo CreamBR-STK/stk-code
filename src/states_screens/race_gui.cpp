@@ -332,10 +332,6 @@ void RaceGUI::renderGlobal(float dt)
     // Timer etc. are not displayed unless the game is actually started.
     if(!world->isRacePhase()) return;
 
-    //drawGlobalTimer checks if it should display in the current phase/mode
-    FontDrawer::startBatching();
-    drawGlobalTimer();
-
     if (!m_is_tutorial)
     {
         if (RaceManager::get()->isLinearRaceMode() &&
@@ -393,6 +389,10 @@ void RaceGUI::renderPlayerView(const Camera *camera, float dt)
 
     if (!isSpectatorCam) drawPlungerInFace(camera, dt);
 
+    //drawGlobalTimers checks if it should display in the current phase/mode    
+    FontDrawer::startBatching();    
+    drawGlobalTimers(kart);
+
     // Scale race GUI along screen size
     scaling *= sqrtf(float(viewport.getWidth()) / 800.0f);
     scaling *= sqrtf(float(viewport.getHeight()) / 450.0f);
@@ -429,24 +429,30 @@ void RaceGUI::renderPlayerView(const Camera *camera, float dt)
 }   // renderPlayerView
 
 //-----------------------------------------------------------------------------
-/** Displays the racing time on the screen.
+/** Displays all racing timers on the screen.
  */
-void RaceGUI::drawGlobalTimer()
+void RaceGUI::drawGlobalTimers(const AbstractKart *kart)
 {
     assert(World::getWorld() != NULL);
-
     if (!World::getWorld()->shouldDrawTimer())
     {
         return;
     }
 
-    core::stringw sw;
-    video::SColor time_color = video::SColor(255, 255, 255, 255);
+    const LinearWorld *linearworld = dynamic_cast<LinearWorld*>(World::getWorld());
+
+    core::stringw sw, lap;
+    video::SColor whole_race_time_color = video::SColor(255, 255, 255, 255);
+    video::SColor your_lap_time_color = video::SColor(255, 200, 200, 200);
     int dist_from_right = 10 + m_timer_width;
 
     bool use_digit_font = true;
 
+    // float total_time = m_lap_start_ticks
+
     float elapsed_time = World::getWorld()->getTime();
+    float lap_time = linearworld->getLapTime(kart->getWorldKartId());
+
     // In linear mode with a time target, the internal time
     // still counts up but needs to be displayed down.
     if (RaceManager::get()->hasTimeTarget() &&
@@ -456,7 +462,8 @@ void RaceGUI::drawGlobalTimer()
         elapsed_time = time_target - elapsed_time;
     }
 
-    sw = core::stringw (StringUtils::timeToString(elapsed_time).c_str() );
+    sw  = core::stringw (StringUtils::timeToString(elapsed_time).c_str() );
+    lap = core::stringw (StringUtils::ticksTimeToString(lap_time).c_str() );
 
     // Use colors to draw player attention to countdowns in challenges and FTL
     if (RaceManager::get()->hasTimeTarget())
@@ -468,42 +475,49 @@ void RaceGUI::drawGlobalTimer()
             sw = _("Challenge Failed"); // We just overwrite the default case
             int string_width = GUIEngine::getFont()->getDimension(sw.c_str()).Width;
             dist_from_right = 10 + string_width;
-            time_color = video::SColor(255,255,0,0);
+            whole_race_time_color = video::SColor(255,255,0,0);
             use_digit_font = false;
         }
         else if (elapsed_time <= 5)
-            time_color = video::SColor(255,255,160,0);
+            whole_race_time_color = video::SColor(255,255,160,0);
         else if (elapsed_time <= 15)
-            time_color = video::SColor(255,255,255,0);
+            whole_race_time_color = video::SColor(255,255,255,0);
     }
     else if(RaceManager::get()->isFollowMode())
     {
         if (elapsed_time <= 3)
-            time_color = video::SColor(255,255,160,0);
+            whole_race_time_color = video::SColor(255,255,160,0);
         else if (elapsed_time <= 8)
-            time_color = video::SColor(255,255,255,0);
+            whole_race_time_color = video::SColor(255,255,255,0);
     }
 
-    core::rect<s32> pos(irr_driver->getActualScreenSize().Width - dist_from_right,
-                        irr_driver->getActualScreenSize().Height*2/100,
-                        irr_driver->getActualScreenSize().Width,
-                        irr_driver->getActualScreenSize().Height*6/100);
+    core::rect<s32> pos_global (irr_driver->getActualScreenSize().Width - dist_from_right,
+                                irr_driver->getActualScreenSize().Height*2/100,
+                                irr_driver->getActualScreenSize().Width,
+                                irr_driver->getActualScreenSize().Height*6/100);
+
+    core::rect<s32> pos_lap    (irr_driver->getActualScreenSize().Width - dist_from_right,
+                                irr_driver->getActualScreenSize().Height*8/100,
+                                irr_driver->getActualScreenSize().Width,
+                                irr_driver->getActualScreenSize().Height*12/100);
 
     // special case : when 3 players play, use available 4th space for such things
     if (RaceManager::get()->getIfEmptyScreenSpaceExists())
     {
-        pos -= core::vector2d<s32>(0, pos.LowerRightCorner.Y / 2);
-        pos += core::vector2d<s32>(0, irr_driver->getActualScreenSize().Height - irr_driver->getSplitscreenWindow(0).getHeight());
+        pos_global -= core::vector2d<s32>(0, pos_global.LowerRightCorner.Y / 2);
+        pos_global += core::vector2d<s32>(0, irr_driver->getActualScreenSize().Height - irr_driver->getSplitscreenWindow(0).getHeight());
     }
 
     gui::ScalableFont* font = (use_digit_font ? GUIEngine::getHighresDigitFont() : GUIEngine::getFont());
     font->setScale(1.0f);
     font->setBlackBorder(true);
-    font->draw(sw, pos, time_color, false, false, NULL,
+    font->draw(sw, pos_global, whole_race_time_color, false, false, NULL,
+               true /* ignore RTL */);
+    font->draw(lap, pos_lap, your_lap_time_color, false, false, NULL,
                true /* ignore RTL */);
     font->setBlackBorder(false);
 
-}   // drawGlobalTimer
+}   // drawGlobalTimers
 
 
 //-----------------------------------------------------------------------------

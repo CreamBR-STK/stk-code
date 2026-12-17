@@ -142,8 +142,8 @@ private:
                                          int gauge_height, core::vector2df offset);
 
     /** Display items that are shown once only (for all karts). */
+    void drawGlobalTimers      (const AbstractKart *kart);
     void drawGlobalMiniMap     ();
-    void drawGlobalTimer       ();
     void drawLiveDifference    ();
 
 public:

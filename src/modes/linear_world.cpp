@@ -568,6 +568,8 @@ void LinearWorld::newLap(unsigned int kart_index)
         }
     } // end if new fastest lap
 
+    if (kart_info.m_finished_laps >= 1) setLapTime(kart_index, ticks_per_lap);
+
     kart_info.m_lap_start_ticks = getTimeTicks();
     kart->getController()->newLap(kart_info.m_finished_laps);
 }   // newLap

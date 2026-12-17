@@ -92,6 +92,9 @@ private:
         /** Time at start of a new lap. */
         int         m_lap_start_ticks;
 
+        /** Total time of a lap. */
+        int         m_lap_time;
+
         /** During last lap only: estimated finishing time!   */
         float       m_estimated_finish;
 
@@ -111,6 +114,7 @@ private:
         {
             m_finished_laps     = -1;
             m_lap_start_ticks   = 0;
+            m_lap_time          = 0;
             m_ticks_at_last_lap = INT_MAX;
             m_estimated_finish  = -1.0f;
             m_overall_distance  = 0.0f;
@@ -192,6 +196,21 @@ public:
         return m_kart_info[kart_index].m_overall_distance;
     }   // getOverallDistance
     // ------------------------------------------------------------------------
+    /** Returns how many time elapsed the lap of a player.
+     *  \param kart_index World kart id of the kart. */
+    int getLapTime(unsigned int kart_index) const
+    {
+        return m_kart_info[kart_index].m_lap_time;
+    }  
+    // ------------------------------------------------------------------------      
+    /** Sets how many time elapsed the lap of a player.
+     *  \param kart_index World kart id of the kart.
+     *  \param time The time elapsed */
+    void setLapTime(unsigned int kart_index, int time)
+    {
+        m_kart_info[kart_index].m_lap_time = time;
+    }
+    // ------------------------------------------------------------------------
     /** Returns time for the fastest laps */
     float getFastestLap() const
     {
@@ -221,7 +240,6 @@ public:
     {
         m_fastest_lap_kart_name = name;
     }
-    // ------------------------------------------------------------------------
     virtual std::pair<uint32_t, uint32_t> getGameStartedProgress() const
         OVERRIDE;
     // ------------------------------------------------------------------------
